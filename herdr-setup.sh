@@ -10,6 +10,7 @@
 #   [3] Ghostty 설정   ~/.config/ghostty/config.ghostty
 #   [4] 셸             ~/.zshrc 의 alias hd 와 스킬 동기화
 #   [5] 에이전트 스킬  ~/.agents/skills/herdr
+#   [6] Claude Code    상태줄 3줄 · 탭 이름 자동 붙이기 (~/.claude)
 #
 # 여러 번 실행해도 안전하다. 기존 파일은 내용이 다를 때만 백업 후 교체한다.
 #
@@ -26,6 +27,7 @@ STEP_KEYS=${STEP_KEYS:-1}         # [2] herdr 키 바인딩
 STEP_GHOSTTY=${STEP_GHOSTTY:-1}   # [3] Ghostty 설정
 STEP_SHELL=${STEP_SHELL:-1}       # [4] zsh alias
 STEP_SKILL=${STEP_SKILL:-1}       # [5] herdr 에이전트 스킬
+STEP_CLAUDE=${STEP_CLAUDE:-1}     # [6] Claude Code 상태줄 · 탭 이름 hook
 
 # ============================================================== 공용 함수
 
@@ -108,6 +110,11 @@ if enabled STEP_KEYS; then
   info "[2] herdr 키 바인딩"
   install_file "$HOME/.config/herdr/config.toml" 'onboarding = false
 
+# Ghostty 테마(Catppuccin Mocha)와 같은 계열로 맞춘다. 기본값과 같지만
+# 기본값이 바뀌어도 pane 배경과 사이드바·탭 색이 따로 놀지 않게 적어둔다.
+[theme]
+name = "catppuccin"
+
 [ui]
 agent_panel_sort = "spaces"
 
@@ -157,7 +164,7 @@ if enabled STEP_GHOSTTY; then
   install_file "$HOME/.config/ghostty/config.ghostty" '# Opaque background
 background-opacity = 1
 font-size = 18
-theme = IR Black
+theme = Catppuccin Mocha
 split-divider-color = #3A3F4B
 
 # Cursor: keep a static block cursor even with shell integration enabled
@@ -240,6 +247,63 @@ else
   off "[5] herdr 에이전트 스킬"
 fi
 
+# ============================================================== [6] Claude Code
+#
+# herdr 에서 Claude Code 를 여러 개 돌릴 때 pane 을 구분하기 쉽게 한다.
+#
+#   상태줄 (claude/statusline-command.sh -> ~/.claude/statusline-command.sh)
+#     1: Horang 🐯 · pane 색 점(HERDR_PANE_ID 로 고정) · 세션 제목 · workspace/tab
+#     2: 모델·effort · ctx 남은 % · 5h/7d 한도 남은 % + 리셋까지 시간
+#     3: 경로(~/…/마지막 3단계) · 브랜치 · PR
+#
+#   탭 이름 (claude/herdr-auto-label.sh -> ~/.claude/hooks/)
+#     UserPromptSubmit · Stop 때 Claude 가 정한 터미널 제목을 탭 이름으로 붙인다.
+#     탭 이름이 숫자(자동 생성)이거나 전에 이 hook 이 붙인 이름일 때만 바꾼다.
+#
+# settings.json 은 통째로 덮지 않고 statusLine 과 hook 두 개만 jq 로 합친다.
+# 다른 statusLine 이 이미 있으면 덮지 않는다.
+
+if enabled STEP_CLAUDE; then
+  info "[6] Claude Code 상태줄 · 탭 이름"
+
+  if ! command -v jq >/dev/null 2>&1 && command -v brew >/dev/null 2>&1; then
+    brew install jq
+  fi
+
+  if ! command -v jq >/dev/null 2>&1; then
+    FAILED="$FAILED [6]"
+    skip "경고: jq 가 없다 — 상태줄과 hook 이 jq 를 쓴다"
+  else
+    install_file "$HOME/.claude/statusline-command.sh" "$(cat "$HERE/claude/statusline-command.sh")"
+    install_file "$HOME/.claude/hooks/herdr-auto-label.sh" "$(cat "$HERE/claude/herdr-auto-label.sh")"
+    chmod +x "$HOME/.claude/hooks/herdr-auto-label.sh"
+
+    settings="$HOME/.claude/settings.json"
+    [[ -s $settings ]] || echo '{}' > "$settings"
+    # statusLine 은 비어 있거나 이미 이 레포 것일 때만 넣는다. 다른 상태줄이 있으면 둔다.
+    other=$(jq -r '.statusLine.command // "" | select(. != "" and (contains("statusline-command.sh") | not))' "$settings" 2>/dev/null || true)
+    [[ -n $other ]] && skip "다른 statusLine 이 있어 그대로 둔다: $other"
+    merged=$(jq \
+      --arg sl "sh \"$HOME/.claude/statusline-command.sh\"" \
+      --arg hk "sh \"$HOME/.claude/hooks/herdr-auto-label.sh\"" '
+      (if ((.statusLine.command // "") | . == "" or contains("statusline-command.sh"))
+       then .statusLine = {type: "command", command: $sl} else . end)
+      | reduce ("UserPromptSubmit", "Stop") as $e (.;
+          .hooks[$e] = ((.hooks[$e] // [])
+            | if any(.[]?.hooks[]?; (.command // "") | contains("herdr-auto-label")) then .
+              else . + [{matcher: "*", hooks: [{type: "command", command: $hk, timeout: 5}]}] end))
+      ' "$settings") || merged=""
+    if [[ -n $merged ]]; then
+      install_file "$settings" "$merged"
+    else
+      FAILED="$FAILED [6]"
+      skip "경고: settings.json 을 합치지 못했다 — JSON 이 맞는지 확인할 것"
+    fi
+  fi
+else
+  off "[6] Claude Code 상태줄 · 탭 이름"
+fi
+
 # ============================================================== 마무리
 
 info "완료"
@@ -250,6 +314,7 @@ cat <<'EOF'
       herdr server reload-config      # [2] herdr 서버가 이미 실행 중일 때만
       Ghostty 재시작 또는 cmd+shift+, # [3] Ghostty 설정 reload
       에이전트를 herdr 페인에서 실행   # [5] 스킬은 HERDR_ENV=1 에서만 동작
+      Claude Code 새로 띄우기          # [6] 상태줄 · hook
 
     herdr prefix 는 cmd+p. 도움말은 cmd+p 다음 ? 를 누를 것.
 EOF
