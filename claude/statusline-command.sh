@@ -1,0 +1,80 @@
+#!/bin/sh
+# Claude Code status line (3줄)
+#   1: Horang 🐯 · pane 색 태그 · 세션 제목 · herdr 위치(workspace/tab)
+#   2: 모델·effort · ctx 남은 % · 5h/7d 한도 남은 % + 리셋까지 시간
+#   3: cwd(긴 경로는 ~/…/마지막 3단계) · git branch · PR
+
+input=$(cat)
+# 오케스트레이터가 한도를 읽을 수 있게 rate_limits를 파일로 남김
+echo "$input" | jq -c '{at: (now|floor), rate_limits: .rate_limits}' > "$HOME/.claude/rate-limits.json" 2>/dev/null
+
+cwd="$(echo "$input" | jq -r '.workspace.current_dir // .cwd // empty')"
+[ -z "$cwd" ] && cwd="$(pwd)"
+# ~ 축약 후, 4단계 이상이면 ~/…/마지막 3단계만 남김
+dir="$(echo "$cwd" | sed "s|^$HOME|~|" | awk -F/ '{
+  if (NF > 4) { print $1 "/…/" $(NF-2) "/" $(NF-1) "/" $NF } else { print }
+}')"
+
+branch="$(git -C "$cwd" --no-optional-locks branch --show-current 2>/dev/null)"
+
+model="$(echo "$input" | jq -r '
+  [.model.display_name // empty, .effort.level // empty] | map(select(. != "")) | join("·")')"
+
+title="$(echo "$input" | jq -r '.session_name // empty')"
+
+# 남은 %가 20 이하면 노랑, 10 이하면 빨강, 그 외는 기본 색($2)
+# 리셋 시각(epoch)이 있으면 ↻남은시간 을 붙임
+now=$(date +%s)
+fmt_pct() { # label remaining default_color resets_at
+  label=$1; left=$2; color=$3; reset=$4
+  if [ "$left" -le 10 ]; then color="31"; elif [ "$left" -le 20 ]; then color="33"; fi
+  rem=""
+  if [ -n "$reset" ] && [ "$reset" -gt "$now" ]; then
+    s=$((reset - now)); d=$((s / 86400)); h=$((s % 86400 / 3600)); m=$((s % 3600 / 60))
+    if [ "$d" -gt 0 ]; then rem="↻${d}d${h}h"; elif [ "$h" -gt 0 ]; then rem="↻${h}h${m}m"; else rem="↻${m}m"; fi
+  fi
+  printf "  \033[2;%sm%s %s%%%s\033[0m" "$color" "$label" "$left" "$rem"
+}
+
+ctx_left="$(echo "$input" | jq -r '.context_window | if .current_usage == null or .remaining_percentage == null then empty else (.remaining_percentage|round) end')"
+read -r h5_left h5_reset d7_left d7_reset <<EOF
+$(echo "$input" | jq -r '.rate_limits as $r | [
+  ($r.five_hour.used_percentage // null | if . == null then "-" else (100 - . | round) end),
+  ($r.five_hour.resets_at // "-"),
+  ($r.seven_day.used_percentage // null | if . == null then "-" else (100 - . | round) end),
+  ($r.seven_day.resets_at // "-")] | map(tostring) | join(" ")')
+EOF
+
+pr="$(echo "$input" | jq -r 'if .pr.number then "#\(.pr.number)" + (if .pr.review_state then " \(.pr.review_state)" else "" end) else empty end')"
+
+# herdr pane이면 pane ID로 색을 고정하고, workspace/tab 이름을 조회
+loc=""
+chip_color=""
+if [ "${HERDR_ENV:-}" = 1 ] && [ -n "${HERDR_PANE_ID:-}" ]; then
+  palette="203 208 220 114 80 75 141 211 179 109"
+  idx=$(( $(printf '%s' "$HERDR_PANE_ID" | cksum | cut -d' ' -f1) % 10 + 1 ))
+  chip_color=$(echo $palette | cut -d' ' -f$idx)
+  ws="$(herdr workspace get "$HERDR_WORKSPACE_ID" 2>/dev/null | jq -r '.result.workspace.label // empty')"
+  tab="$(herdr tab get "$HERDR_TAB_ID" 2>/dev/null | jq -r '.result.tab.label // empty')"
+  loc="$(printf '%s/%s' "$ws" "$tab")"
+fi
+
+# 1줄: 이름 · 색 태그 · 제목 · 위치
+printf "\033[2;33mHorang \xf0\x9f\x90\xaf\033[0m"
+[ -n "$chip_color" ] && printf "  \033[38;5;%sm●\033[0m" "$chip_color"
+[ -n "$title" ] && printf " \033[1m%s\033[0m" "$title"
+[ -n "$loc" ] && printf "  \033[2m%s\033[0m" "$loc"
+echo ""
+
+# 2줄: 모델 · 컨텍스트 · 한도
+[ -n "$model" ] && printf "\033[2;32m%s\033[0m" "$model"
+[ -n "$ctx_left" ] && fmt_pct "ctx" "$ctx_left" "36" ""
+[ "$h5_left" != "-" ] && fmt_pct "5h" "$h5_left" "35" "$([ "$h5_reset" != "-" ] && echo "$h5_reset")"
+[ "$d7_left" != "-" ] && fmt_pct "7d" "$d7_left" "35" "$([ "$d7_reset" != "-" ] && echo "$d7_reset")"
+echo ""
+
+# 3줄: 경로 · 브랜치 · PR
+printf "\033[2;34m%s\033[0m" "$dir"
+[ -n "$branch" ] && printf "  \033[2;35m%s\033[0m" "$branch"
+[ -n "$pr" ] && printf "  \033[2;33m%s\033[0m" "$pr"
+echo ""

@@ -53,6 +53,7 @@ source ~/.zshrc
 | `[3]` Ghostty 설정 | 폰트·테마·스플릿/탭 키바인딩 | `~/.config/ghostty/config.ghostty` |
 | `[4]` 셸 | `alias hd="herdr"` · 스킬 동기화 한 줄 | `~/.zshrc` |
 | `[5]` 에이전트 스킬 | `herdr --skill` 을 파일로 (`sync-skill.sh`) | `~/.agents/skills/herdr` |
+| `[6]` Claude Code | 3줄 상태줄 · 탭 이름 자동 붙이기 hook (`claude/`) | `~/.claude/` |
 
 여러 번 실행해도 안전하다. 파일은 내용이 다를 때만 `<파일>.bak.<타임스탬프>` 로
 백업한 뒤 교체하고, 같으면 손대지 않는다. alias 도 중복 추가하지 않는다.
@@ -107,6 +108,42 @@ prefix 는 **`cmd+p`**. 도움말은 `cmd+p` 다음 `?`.
 | `rename_pane` | `prefix+shift+p` | 없음 |
 | `rename_tab` | `prefix+shift+t` | 없음 |
 | `rename_workspace` | `prefix+shift+w` | 없음 |
+
+## 테마
+
+Ghostty 는 `Catppuccin Mocha`, herdr 는 `catppuccin` 으로 같은 계열을 쓴다.
+pane 안쪽은 Ghostty 색을, 사이드바·탭·테두리는 herdr 색을 쓰기 때문에 한쪽만
+바꾸면 pane 만 따로 떠 보인다 (예전 `IR Black` 은 pane 만 `#000000` 이었다).
+
+## Claude Code 상태줄 · 탭 이름
+
+`[6]` 단계가 herdr 에서 Claude Code 를 여러 개 돌릴 때 pane 을 구분하기 쉽게 한다.
+
+**상태줄** (`claude/statusline-command.sh`)
+
+```
+Horang 🐯  ● 이력서·포트폴리오  Career/이력서·포트폴리오
+Opus 5.5·medium  ctx 77%  5h 92%↻4h48m  7d 41%↻3d11h
+~/…/Career/_source/Resume  main  #12 approved
+```
+
+| 줄 | 내용 |
+| --- | --- |
+| 1 | 이름 · pane 색 점(`HERDR_PANE_ID` 로 고정) · 세션 제목 · herdr workspace/tab |
+| 2 | 모델·effort · 남은 컨텍스트 · 5h/7d 한도 남은 % 와 리셋까지 시간 |
+| 3 | 경로(4단계를 넘으면 `~/…/마지막 3단계`) · 브랜치 · PR |
+
+남은 양이 20% 이하면 노랑, 10% 이하면 빨강이 된다.
+
+**탭 이름** (`claude/herdr-auto-label.sh`)
+
+프롬프트를 보낼 때와 응답이 끝날 때 Claude 가 정한 터미널 제목을 herdr 탭 이름으로
+붙인다. 탭 이름이 숫자(자동 생성)이거나 전에 이 hook 이 붙인 이름일 때만 바꾸므로
+직접 바꾼 이름은 그대로 둔다. pane 이름과 에이전트 이름은 건드리지 않는다
+(에이전트 이름은 영문 소문자만 받아 한글 제목을 못 쓴다).
+
+`settings.json` 은 통째로 덮지 않는다. `statusLine` 과 `UserPromptSubmit`·`Stop`
+hook 만 `jq` 로 합치고, 이미 있으면 그대로 둔다. `jq` 가 없으면 brew 로 설치한다.
 
 ## 에이전트 스킬
 
