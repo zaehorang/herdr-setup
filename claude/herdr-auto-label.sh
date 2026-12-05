@@ -1,6 +1,7 @@
 #!/bin/sh
 # Claude Code가 정한 터미널 제목(작업 요약)을 herdr 탭 이름으로 붙인다.
-# - 탭 이름이 숫자(자동 생성)이거나, 이전에 이 스크립트가 붙인 이름일 때만 바꾼다.
+# - 탭에 pane 이 하나일 때만, 그리고 탭 이름이 숫자(자동 생성)이거나
+#   이전에 이 스크립트가 붙인 이름일 때만 바꾼다.
 #   사용자가 직접 바꾼 이름은 건드리지 않는다.
 # - UserPromptSubmit / Stop hook에서 호출된다.
 
@@ -16,7 +17,10 @@ title="$(printf '%s' "$title" | jq -Rr '.[0:24]')"
 
 tab_id="$(herdr pane get "$HERDR_PANE_ID" 2>/dev/null | jq -r '.result.pane.tab_id // empty')"
 [ -n "$tab_id" ] || exit 0
-label="$(herdr tab get "$tab_id" 2>/dev/null | jq -r '.result.tab.label // empty')"
+tab_json="$(herdr tab get "$tab_id" 2>/dev/null)"
+# 한 탭에 pane 이 여럿이면 각 pane 의 hook 이 서로 이름을 뒤집으므로 pane 이 하나일 때만 바꾼다
+[ "$(printf '%s\n' "$tab_json" | jq -r '.result.tab.pane_count // 0')" = 1 ] || exit 0
+label="$(printf '%s\n' "$tab_json" | jq -r '.result.tab.label // empty')"
 [ "$label" = "$title" ] && exit 0
 
 state_dir="$HOME/.cache/herdr-auto-label"

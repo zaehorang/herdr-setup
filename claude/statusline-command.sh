@@ -5,22 +5,32 @@
 #   3: cwd(긴 경로는 ~/…/마지막 3단계) · git branch · PR
 
 input=$(cat)
-# 오케스트레이터가 한도를 읽을 수 있게 rate_limits를 파일로 남김
-echo "$input" | jq -c '{at: (now|floor), rate_limits: .rate_limits}' > "$HOME/.claude/rate-limits.json" 2>/dev/null
+# 오케스트레이터(herdr-dispatch 등)가 한도를 읽을 수 있게 rate_limits를 파일로 남긴다.
+# 여러 세션이 동시에 쓰므로 임시 파일에 쓴 뒤 mv 로 바꿔치기하고, 값이 없으면 건드리지 않는다.
+rl_tmp="$HOME/.claude/rate-limits.json.$$"
+if printf '%s\n' "$input" | jq -ce 'select(.rate_limits != null) | {at: (now|floor), rate_limits: .rate_limits}' 2>/dev/null > "$rl_tmp"; then
+  mv -f "$rl_tmp" "$HOME/.claude/rate-limits.json"
+else
+  rm -f "$rl_tmp"
+fi
 
-cwd="$(echo "$input" | jq -r '.workspace.current_dir // .cwd // empty')"
+cwd="$(printf '%s\n' "$input" | jq -r '.workspace.current_dir // .cwd // empty')"
 [ -z "$cwd" ] && cwd="$(pwd)"
 # ~ 축약 후, 4단계 이상이면 ~/…/마지막 3단계만 남김
-dir="$(echo "$cwd" | sed "s|^$HOME|~|" | awk -F/ '{
+case $cwd in
+  "$HOME"|"$HOME"/*) short="~${cwd#"$HOME"}" ;;
+  *) short=$cwd ;;
+esac
+dir="$(printf '%s\n' "$short" | awk -F/ '{
   if (NF > 4) { print $1 "/…/" $(NF-2) "/" $(NF-1) "/" $NF } else { print }
 }')"
 
 branch="$(git -C "$cwd" --no-optional-locks branch --show-current 2>/dev/null)"
 
-model="$(echo "$input" | jq -r '
+model="$(printf '%s\n' "$input" | jq -r '
   [.model.display_name // empty, .effort.level // empty] | map(select(. != "")) | join("·")')"
 
-title="$(echo "$input" | jq -r '.session_name // empty')"
+title="$(printf '%s\n' "$input" | jq -r '.session_name // empty')"
 
 # 남은 %가 20 이하면 노랑, 10 이하면 빨강, 그 외는 기본 색($2)
 # 리셋 시각(epoch)이 있으면 ↻남은시간 을 붙임
@@ -36,16 +46,16 @@ fmt_pct() { # label remaining default_color resets_at
   printf "  \033[2;%sm%s %s%%%s\033[0m" "$color" "$label" "$left" "$rem"
 }
 
-ctx_left="$(echo "$input" | jq -r '.context_window | if .current_usage == null or .remaining_percentage == null then empty else (.remaining_percentage|round) end')"
+ctx_left="$(printf '%s\n' "$input" | jq -r '.context_window | if .current_usage == null or .remaining_percentage == null then empty else (.remaining_percentage|round) end')"
 read -r h5_left h5_reset d7_left d7_reset <<EOF
-$(echo "$input" | jq -r '.rate_limits as $r | [
+$(printf '%s\n' "$input" | jq -r '.rate_limits as $r | [
   ($r.five_hour.used_percentage // null | if . == null then "-" else (100 - . | round) end),
   ($r.five_hour.resets_at // "-"),
   ($r.seven_day.used_percentage // null | if . == null then "-" else (100 - . | round) end),
   ($r.seven_day.resets_at // "-")] | map(tostring) | join(" ")')
 EOF
 
-pr="$(echo "$input" | jq -r 'if .pr.number then "#\(.pr.number)" + (if .pr.review_state then " \(.pr.review_state)" else "" end) else empty end')"
+pr="$(printf '%s\n' "$input" | jq -r 'if .pr.number then "#\(.pr.number)" + (if .pr.review_state then " \(.pr.review_state)" else "" end) else empty end')"
 
 # herdr pane이면 pane ID로 색을 고정하고, workspace/tab 이름을 조회
 loc=""
@@ -54,8 +64,12 @@ if [ "${HERDR_ENV:-}" = 1 ] && [ -n "${HERDR_PANE_ID:-}" ]; then
   palette="203 208 220 114 80 75 141 211 179 109"
   idx=$(( $(printf '%s' "$HERDR_PANE_ID" | cksum | cut -d' ' -f1) % 10 + 1 ))
   chip_color=$(echo $palette | cut -d' ' -f$idx)
-  ws="$(herdr workspace get "$HERDR_WORKSPACE_ID" 2>/dev/null | jq -r '.result.workspace.label // empty')"
-  tab="$(herdr tab get "$HERDR_TAB_ID" 2>/dev/null | jq -r '.result.tab.label // empty')"
+  # HERDR_TAB_ID 등은 pane 을 옮기면 낡으므로 현재 위치를 pane 에서 다시 읽는다
+  read -r ws_id tab_id <<EOF2
+$(herdr pane get "$HERDR_PANE_ID" 2>/dev/null | jq -r '.result.pane | "\(.workspace_id // "") \(.tab_id // "")"')
+EOF2
+  ws="$(herdr workspace get "$ws_id" 2>/dev/null | jq -r '.result.workspace.label // empty')"
+  tab="$(herdr tab get "$tab_id" 2>/dev/null | jq -r '.result.tab.label // empty')"
   loc="$(printf '%s/%s' "$ws" "$tab")"
 fi
 

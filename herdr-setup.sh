@@ -261,6 +261,7 @@ fi
 #     탭 이름이 숫자(자동 생성)이거나 전에 이 hook 이 붙인 이름일 때만 바꾼다.
 #
 # settings.json 은 통째로 덮지 않고 statusLine 과 hook 두 개만 jq 로 합친다.
+# 다른 statusLine 이 이미 있으면 덮지 않는다.
 
 if enabled STEP_CLAUDE; then
   info "[6] Claude Code 상태줄 · 탭 이름"
@@ -278,17 +279,26 @@ if enabled STEP_CLAUDE; then
     chmod +x "$HOME/.claude/hooks/herdr-auto-label.sh"
 
     settings="$HOME/.claude/settings.json"
-    [[ -f $settings ]] || echo '{}' > "$settings"
+    [[ -s $settings ]] || echo '{}' > "$settings"
+    # statusLine 은 비어 있거나 이미 이 레포 것일 때만 넣는다. 다른 상태줄이 있으면 둔다.
+    other=$(jq -r '.statusLine.command // "" | select(. != "" and (contains("statusline-command.sh") | not))' "$settings" 2>/dev/null || true)
+    [[ -n $other ]] && skip "다른 statusLine 이 있어 그대로 둔다: $other"
     merged=$(jq \
-      --arg sl "sh $HOME/.claude/statusline-command.sh" \
-      --arg hk "sh '$HOME/.claude/hooks/herdr-auto-label.sh'" '
-      .statusLine = {type: "command", command: $sl}
+      --arg sl "sh \"$HOME/.claude/statusline-command.sh\"" \
+      --arg hk "sh \"$HOME/.claude/hooks/herdr-auto-label.sh\"" '
+      (if ((.statusLine.command // "") | . == "" or contains("statusline-command.sh"))
+       then .statusLine = {type: "command", command: $sl} else . end)
       | reduce ("UserPromptSubmit", "Stop") as $e (.;
           .hooks[$e] = ((.hooks[$e] // [])
-            | if any(.[]?.hooks[]?; .command | test("herdr-auto-label")) then .
+            | if any(.[]?.hooks[]?; (.command // "") | contains("herdr-auto-label")) then .
               else . + [{matcher: "*", hooks: [{type: "command", command: $hk, timeout: 5}]}] end))
-      ' "$settings") || { FAILED="$FAILED [6]"; merged=""; skip "경고: settings.json 파싱 실패"; }
-    [[ -n $merged ]] && install_file "$settings" "$merged"
+      ' "$settings") || merged=""
+    if [[ -n $merged ]]; then
+      install_file "$settings" "$merged"
+    else
+      FAILED="$FAILED [6]"
+      skip "경고: settings.json 을 합치지 못했다 — JSON 이 맞는지 확인할 것"
+    fi
   fi
 else
   off "[6] Claude Code 상태줄 · 탭 이름"
