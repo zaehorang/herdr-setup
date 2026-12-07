@@ -59,6 +59,7 @@ source ~/.zshrc
 | `[4]` 셸 | `alias hd="herdr"` · 스킬 동기화 한 줄 | `~/.zshrc` |
 | `[5]` 에이전트 스킬 | `herdr --skill` 을 파일로 (`sync-skill.sh`) | `~/.agents/skills/herdr` |
 | `[6]` Claude Code | 3줄 상태줄 · 탭 이름 자동 붙이기 hook (`claude/`) | `~/.claude/` |
+| `[7]` Codex | Claude 형태의 3줄 상태줄 (Custom status line) | `~/.codex/` |
 
 여러 번 실행해도 안전하다. 파일은 내용이 다를 때만 `<파일>.bak.<타임스탬프>` 로
 백업한 뒤 교체하고, 같으면 손대지 않는다. alias 도 중복 추가하지 않는다.
@@ -180,6 +181,35 @@ Opus 5.5·medium  ctx 23%  5h 92%↻4h48m  7d 41%↻3d11h
 `settings.json` 은 통째로 덮지 않는다. `statusLine` 과 `UserPromptSubmit`·`Stop`
 hook 만 `jq` 로 합치고, 이미 있으면 그대로 둔다. 다른 상태줄이 설정돼 있으면
 덮지 않고 알리기만 한다. `jq` 가 없으면 brew 로 설치한다.
+
+## Codex 상태줄
+
+`[7]` 단계는 Codex CLI의 실험 기능 **Custom status line**에 이 레포의
+MCP 제공자를 연결한다. Codex CLI 0.174.0에서 확인했고 Python 3.11 이상이 필요하다.
+Claude 상태줄과 같은 세 줄로 표시한다.
+
+| 줄 | 내용 |
+| --- | --- |
+| 1 | Horang 🐯 · herdr pane 색 점 · Codex 스레드 이름 · herdr workspace/tab |
+| 2 | 경로(4단계를 넘으면 `~/…/마지막 3단계`) · 브랜치 · PR |
+| 3 | 모델·effort · 컨텍스트 사용 % · 5h/7d 한도 남은 % 와 리셋까지 시간 |
+
+컨텍스트 80%/90%, 한도 잔량 20%/10%에서 색이 바뀐다. PR은 `gh`로 조회하므로
+설치·인증되지 않았거나 조회가 실패하면 생략한다. 스레드 이름이나 한도 값이
+Codex에서 아직 제공되지 않을 때도 해당 항목을 생략한다. herdr 밖에서는
+pane 색 점과 위치를 생략한다.
+
+`~/.codex/herdr-statusline.py`를 설치하고 `config.toml`의 `[tui]`, `[features]`,
+`[mcp_servers.herdr_statusline]`에 필요한 키만 합친다. 기존 설정은 백업한다.
+Custom status line이 동작하지 않을 때는 내장 상태줄 항목이 표시된다.
+설정 직후에는 기존 Codex를 종료하고 `codex --no-daemon`으로 새 스레드를 열어
+확인한다. Custom status line 기능은 app-server 시작 시 읽히므로, 이미 실행 중인
+공유 데몬에 다시 붙으면 옛 상태줄이 남을 수 있다.
+
+```sh
+STEP_INSTALL=0 STEP_KEYS=0 STEP_GHOSTTY=0 STEP_SHELL=0 \
+  STEP_SKILL=0 STEP_CLAUDE=0 ./herdr-setup.sh
+```
 
 ## 에이전트 스킬
 

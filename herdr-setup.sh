@@ -11,6 +11,7 @@
 #   [4] 셸             ~/.zshrc 의 alias hd 와 스킬 동기화
 #   [5] 에이전트 스킬  ~/.agents/skills/herdr
 #   [6] Claude Code    상태줄 3줄 · 탭 이름 자동 붙이기 (~/.claude)
+#   [7] Codex          Claude 형태의 3줄 상태줄 (~/.codex)
 #
 # 여러 번 실행해도 안전하다. 기존 파일은 내용이 다를 때만 백업 후 교체한다.
 #
@@ -28,6 +29,7 @@ STEP_GHOSTTY=${STEP_GHOSTTY:-1}   # [3] Ghostty 설정
 STEP_SHELL=${STEP_SHELL:-1}       # [4] zsh alias
 STEP_SKILL=${STEP_SKILL:-1}       # [5] herdr 에이전트 스킬
 STEP_CLAUDE=${STEP_CLAUDE:-1}     # [6] Claude Code 상태줄 · 탭 이름 hook
+STEP_CODEX=${STEP_CODEX:-1}       # [7] Codex 커스텀 상태줄
 
 # ============================================================== 공용 함수
 
@@ -325,6 +327,43 @@ else
   off "[6] Claude Code 상태줄 · 탭 이름"
 fi
 
+# ============================================================== [7] Codex
+#
+# Codex 의 실험 기능 Custom status line 에 MCP 제공자를 연결한다.
+# Claude 상태줄과 같은 세 줄을 렌더링하며, 기능이 꺼진 경우에는 내장 상태줄이 남는다.
+
+if enabled STEP_CODEX; then
+  info "[7] Codex 3줄 상태줄"
+  codex_config="$HOME/.codex/config.toml"
+  mkdir -p "$(dirname "$codex_config")"
+  [[ -f $codex_config ]] || : > "$codex_config"
+
+  if ! command -v python3 >/dev/null 2>&1 && command -v brew >/dev/null 2>&1; then
+    brew install python
+  fi
+  if ! command -v python3 >/dev/null 2>&1 || ! python3 -c 'import tomllib' >/dev/null 2>&1; then
+    FAILED="$FAILED [7]"
+    skip "경고: Python 3.11 이상이 필요하다"
+  elif command -v codex >/dev/null 2>&1 && ! codex features list 2>/dev/null | grep '^tui_extensions_statusline ' >/dev/null; then
+    FAILED="$FAILED [7]"
+    skip "경고: Custom status line 을 지원하는 Codex 버전이 필요하다"
+  else
+    install_file "$HOME/.codex/herdr-statusline.py" "$(cat "$HERE/codex/herdr-statusline.py")"
+    if codex_merged=$(python3 "$HERE/codex/merge-config.py" "$codex_config" "$HOME/.codex/herdr-statusline.py"); then
+      install_file "$codex_config" "$codex_merged"
+      if command -v codex >/dev/null 2>&1 && ! codex --strict-config --version >/dev/null 2>&1; then
+        FAILED="$FAILED [7]"
+        skip "경고: Codex 설정 검증 실패 — config.toml 을 확인할 것"
+      fi
+    else
+      FAILED="$FAILED [7]"
+      skip "경고: Codex 설정을 합치지 못했다"
+    fi
+  fi
+else
+  off "[7] Codex 3줄 상태줄"
+fi
+
 # ============================================================== 마무리
 
 info "완료"
@@ -336,6 +375,7 @@ cat <<'EOF'
       Ghostty 재시작 또는 cmd+shift+, # [3] Ghostty 설정 reload
       에이전트를 herdr 페인에서 실행   # [5] 스킬은 HERDR_ENV=1 에서만 동작
       Claude Code 새로 띄우기          # [6] 상태줄 · hook
+      codex --no-daemon 새 스레드       # [7] Custom status line 확인
 
     herdr prefix 는 cmd+p. 도움말은 cmd+p 다음 ? 를 누를 것.
 EOF
