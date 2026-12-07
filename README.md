@@ -151,8 +151,8 @@ surface_dim overlay0 overlay1 text subtext0 mauve green yellow red blue teal pea
 예시 값으로 그린 그림이다. 상태줄을 바꾸면 `./docs/make-example-svg.sh` 로 다시 만든다.
 
 ```
-Horang 🐯  ● 이력서·포트폴리오  Career/이력서·포트폴리오
-~/…/Career/_source/Resume  main  #12 approved
+Horang 🐯  ● 검색 자동완성  blog/검색 자동완성
+~/…/blog/web/src  main  #12 approved
 Opus 5.5·medium  ctx 23%  5h 92%↻4h48m  7d 41%↻3d11h
 ```
 

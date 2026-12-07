@@ -14,7 +14,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 # 임시 HOME 안에 브랜치가 main 인 git 저장소를 만들어 경로·브랜치 줄을 채운다
-work="$tmp/home/work/Career/_source/Resume"
+work="$tmp/home/work/blog/web/src"
 mkdir -p "$work" "$tmp/home/.claude" "$tmp/bin"
 git -C "$work" init -q -b main
 
@@ -23,15 +23,15 @@ cat > "$tmp/bin/herdr" <<'EOF'
 #!/bin/sh
 case "$1 $2" in
   "pane get")      echo '{"result":{"pane":{"workspace_id":"w1","tab_id":"t1"}}}' ;;
-  "workspace get") echo '{"result":{"workspace":{"label":"Career"}}}' ;;
-  "tab get")       echo '{"result":{"tab":{"label":"이력서·포트폴리오"}}}' ;;
+  "workspace get") echo '{"result":{"workspace":{"label":"blog"}}}' ;;
+  "tab get")       echo '{"result":{"tab":{"label":"검색 자동완성"}}}' ;;
 esac
 EOF
 chmod +x "$tmp/bin/herdr"
 
 now=$(date +%s)
 input="$(jq -n --arg cwd "$work" --argjson now "$now" '{
-  session_name: "이력서·포트폴리오",
+  session_name: "검색 자동완성",
   cwd: $cwd,
   model: {display_name: "Opus 5.5"},
   effort: {level: "medium"},
@@ -117,7 +117,7 @@ jq -nr --argjson lines "$status_lines" "$defs"'
     # 사이드바: spaces
     t(10; 28; $c.ov0; "spaces"),
     rect(0; 44; 220; 26; $c.row),
-    t(10; 62; $c.ov1; "○"), tb(30; 62; $c.text; "Career"),
+    t(10; 62; $c.ov1; "○"), tb(30; 62; $c.text; "blog"),
     t(10; 86; $c.ov1; "○"), t(30; 86; $c.sub; "api-server"),
     t(30; 110; $c.ov0; "feature/login"),
     t(10; 134; $c.yellow; "●"), t(30; 134; $c.sub; "notes"),
@@ -125,7 +125,7 @@ jq -nr --argjson lines "$status_lines" "$defs"'
     # 사이드바: agents
     t(10; 362; $c.ov0; "agents"), tr(210; 362; $c.ov0; "grouped"),
     rect(0; 380; 220; 50; $c.row),
-    t(10; 398; $c.ov1; "○"), tb(30; 398; $c.text; "Career"), t(86; 398; $c.ov0; "· 이력서·포트폴…"),
+    t(10; 398; $c.ov1; "○"), tb(30; 398; $c.text; "blog"), t(72; 398; $c.ov0; "· 검색 자동완성"),
     t(30; 422; $c.ov0; "claude"),
     t(10; 454; $c.ov1; "○"), t(30; 454; $c.sub; "api-server"), t(124; 454; $c.ov0; "· 로그인 …"),
     t(30; 478; $c.ov0; "codex"),
@@ -134,19 +134,19 @@ jq -nr --argjson lines "$status_lines" "$defs"'
     tr(210; 588; $c.ov0; "«"),
     # 탭 줄
     rect($X; 2; 80; 22; $c.surf0), t($X + 36; 18; $c.ov1; "1"),
-    rect($X + 88; 2; 158; 22; $c.accent), tb($X + 100; 18; $c.panel; "이력서·포트폴리오"),
-    t($X + 260; 18; $c.ov0; "+"),
+    rect($X + 88; 2; 130; 22; $c.accent), tb($X + 100; 18; $c.panel; "검색 자동완성"),
+    t($X + 232; 18; $c.ov0; "+"),
     # 대화
     rect($X; 60; $W - $X; 26; $c.row),
-    t($X + 8; 78; $c.ov1; "›"), t($X + 26; 78; $c.text; "경력 요약을 세 줄로 줄여줘"),
-    t($X + 26; 118; $c.sub; "Read 1 file, edited 1 file"),
-    t($X + 8; 154; $c.text; "●"), t($X + 26; 154; $c.text; "경력 요약을 세 줄로 줄였어요. 숫자와 회사 이름은 그대로 두었어요."),
-    t($X + 26; 178; $c.text; "- resume.md 의 경력 요약 9줄을 3줄로 합침"),
-    t($X + 26; 202; $c.text; "- 빠진 내용이 없는지 원문과 대조함"),
+    t($X + 8; 78; $c.ov1; "›"), t($X + 26; 78; $c.text; "검색창에 자동완성 붙여줘"),
+    t($X + 26; 118; $c.sub; "Read 2 files, edited 2 files, ran 1 shell command"),
+    t($X + 8; 154; $c.text; "●"), t($X + 26; 154; $c.text; "검색창에 자동완성을 붙였어요. 입력이 멈추고 0.2초 뒤에 요청해요."),
+    t($X + 26; 178; $c.text; "- SearchBox.tsx 에 디바운스와 추천 목록 추가"),
+    t($X + 26; 202; $c.text; "- 테스트 2개 추가, 모두 통과"),
     t($X + 8; 238; $c.ov1; "*"), t($X + 26; 238; $c.ov1; "Worked for 18s · done 10:11 AM"),
     rect($X; 270; $W - $X; 26; $c.row),
-    t($X + 8; 288; $c.ov1; "›"), t($X + 26; 288; $c.text; "포트폴리오 링크도 맨 위로 올려줘"),
-    t($X + 8; 328; $c.text; "●"), t($X + 26; 328; $c.text; "링크를 이름 바로 아래로 옮겼어요."),
+    t($X + 8; 288; $c.ov1; "›"), t($X + 26; 288; $c.text; "결과가 없을 때 문구도 넣어줘"),
+    t($X + 8; 328; $c.text; "●"), t($X + 26; 328; $c.text; "결과가 없으면 \"검색 결과가 없어요\" 문구가 나오게 했어요."),
     t($X + 8; 364; $c.ov1; "*"), t($X + 26; 364; $c.ov1; "Churned for 6s · done 10:12 AM"),
     # 입력 칸
     "<line x1=\"\($X)\" y1=\"420\" x2=\"\($W)\" y2=\"420\" stroke=\"\($c.surf1)\"/>",
