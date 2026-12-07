@@ -115,6 +115,26 @@ if enabled STEP_KEYS; then
 [theme]
 name = "catppuccin"
 
+# 사진(herdr.dev 히어로) 처럼: 배경은 푸른 기 없는 짙은 회색, 강조색은 라벤더(mauve)
+[theme.custom]
+accent        = "#cba6f7"
+mauve         = "#cba6f7"
+panel_bg      = "#141418"
+sidebar_bg    = "#17171c"
+active_row_bg = "#1e1e24"
+selection_bg  = "#2a2a32"
+surface0      = "#26262d"
+surface1      = "#33333b"
+surface_dim   = "#1a1a1f"
+overlay0      = "#5c5c66"
+overlay1      = "#76767f"
+text          = "#d4d4dc"
+subtext0      = "#9a9aa4"
+green         = "#a6e3a1"
+teal          = "#94e2d5"
+yellow        = "#f9e2af"
+red           = "#f38ba8"
+
 [ui]
 agent_panel_sort = "spaces"
 
@@ -165,6 +185,7 @@ if enabled STEP_GHOSTTY; then
 background-opacity = 1
 font-size = 18
 theme = Catppuccin Mocha
+background = #141418
 split-divider-color = #3A3F4B
 
 # Cursor: keep a static block cursor even with shell integration enabled
