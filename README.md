@@ -115,6 +115,26 @@ Ghostty 는 `Catppuccin Mocha`, herdr 는 `catppuccin` 으로 같은 계열을 �
 pane 안쪽은 Ghostty 색을, 사이드바·탭·테두리는 herdr 색을 쓰기 때문에 한쪽만
 바꾸면 pane 만 따로 떠 보인다 (예전 `IR Black` 은 pane 만 `#000000` 이었다).
 
+색은 [herdr.dev](https://herdr.dev) 첫 화면처럼 맞췄다. 테마는 그대로 두고 두 가지만
+덮어쓴다.
+
+- 배경: Mocha 의 푸른 기 도는 남색 대신 짙은 회색 `#141418`. herdr 는
+  `[theme.custom]` 의 `panel_bg`·`sidebar_bg` 등으로, Ghostty 는 `background = #141418` 로.
+- 강조색: 활성 탭·포커스 테두리를 라벤더(`accent = "#cba6f7"`, Catppuccin mauve)로.
+
+색을 바꾸려면 `[theme.custom]` 값을 고치고 `herdr server reload-config`.
+쓸 수 있는 키는 `accent panel_bg sidebar_bg active_row_bg selection_bg surface0 surface1
+surface_dim overlay0 overlay1 text subtext0 mauve green yellow red blue teal peach` 다.
+
+**macOS 쪽 Ghostty 설정이 덮어쓸 수 있다.**
+`~/Library/Application Support/com.mitchellh.ghostty/config.ghostty` 가 있으면
+`~/.config/ghostty` 보다 나중에 읽혀서 거기 적힌 `theme` 이 이긴다. 테마가 안 바뀌면
+그 파일의 `theme` 줄을 지우거나 맞출 것.
+
+```sh
+/Applications/Ghostty.app/Contents/MacOS/ghostty +show-config | grep -E '^(theme|background) '
+```
+
 ## Claude Code 상태줄 · 탭 이름
 
 `[6]` 단계가 herdr 에서 Claude Code 를 여러 개 돌릴 때 pane 을 구분하기 쉽게 한다.
