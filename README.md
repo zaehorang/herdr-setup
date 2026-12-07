@@ -59,7 +59,7 @@ source ~/.zshrc
 | `[4]` 셸 | `alias hd="herdr"` · 스킬 동기화 한 줄 | `~/.zshrc` |
 | `[5]` 에이전트 스킬 | `herdr --skill` 을 파일로 (`sync-skill.sh`) | `~/.agents/skills/herdr` |
 | `[6]` Claude Code | 3줄 상태줄 · 탭 이름 자동 붙이기 hook (`claude/`) | `~/.claude/` |
-| `[7]` Codex | Claude 형태의 3줄 상태줄 (Custom status line) | `~/.codex/` |
+| `[7]` Codex | Claude 상태 정보를 2줄로 압축한 상태줄 (Custom status line) | `~/.codex/` |
 
 여러 번 실행해도 안전하다. 파일은 내용이 다를 때만 `<파일>.bak.<타임스탬프>` 로
 백업한 뒤 교체하고, 같으면 손대지 않는다. alias 도 중복 추가하지 않는다.
@@ -186,13 +186,12 @@ hook 만 `jq` 로 합치고, 이미 있으면 그대로 둔다. 다른 상태줄
 
 `[7]` 단계는 Codex CLI의 실험 기능 **Custom status line**에 이 레포의
 MCP 제공자를 연결한다. Codex CLI 0.174.0에서 확인했고 Python 3.11 이상이 필요하다.
-Claude 상태줄과 같은 세 줄로 표시한다.
+Codex는 좁은 pane에서 상태줄 높이를 제한하므로 Claude의 정보를 두 줄에 표시한다.
 
 | 줄 | 내용 |
 | --- | --- |
-| 1 | Horang 🐯 · herdr pane 색 점 · Codex 스레드 이름 · herdr workspace/tab |
-| 2 | 경로(4단계를 넘으면 `~/…/마지막 3단계`) · 브랜치 · PR |
-| 3 | 모델·effort · 컨텍스트 사용 % · 5h/7d 한도 남은 % 와 리셋까지 시간 |
+| 1 | Horang 🐯 · herdr pane 색 점 · workspace/tab · 경로 · 브랜치 · PR · 스레드 이름 |
+| 2 | 모델·effort · 컨텍스트 사용 % · 5h/7d 한도 남은 % 와 리셋까지 시간 |
 
 컨텍스트 80%/90%, 한도 잔량 20%/10%에서 색이 바뀐다. PR은 `gh`로 조회하므로
 설치·인증되지 않았거나 조회가 실패하면 생략한다. 스레드 이름이나 한도 값이

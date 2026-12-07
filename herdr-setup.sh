@@ -11,7 +11,7 @@
 #   [4] 셸             ~/.zshrc 의 alias hd 와 스킬 동기화
 #   [5] 에이전트 스킬  ~/.agents/skills/herdr
 #   [6] Claude Code    상태줄 3줄 · 탭 이름 자동 붙이기 (~/.claude)
-#   [7] Codex          Claude 형태의 3줄 상태줄 (~/.codex)
+#   [7] Codex          Claude 정보를 2줄로 압축한 상태줄 (~/.codex)
 #
 # 여러 번 실행해도 안전하다. 기존 파일은 내용이 다를 때만 백업 후 교체한다.
 #
@@ -330,10 +330,10 @@ fi
 # ============================================================== [7] Codex
 #
 # Codex 의 실험 기능 Custom status line 에 MCP 제공자를 연결한다.
-# Claude 상태줄과 같은 세 줄을 렌더링하며, 기능이 꺼진 경우에는 내장 상태줄이 남는다.
+# 좁은 pane 의 footer 높이 제한에 맞춰 Claude 상태줄 정보를 두 줄로 압축한다.
 
 if enabled STEP_CODEX; then
-  info "[7] Codex 3줄 상태줄"
+  info "[7] Codex 상태줄"
   codex_config="$HOME/.codex/config.toml"
   mkdir -p "$(dirname "$codex_config")"
   [[ -f $codex_config ]] || : > "$codex_config"
@@ -361,7 +361,7 @@ if enabled STEP_CODEX; then
     fi
   fi
 else
-  off "[7] Codex 3줄 상태줄"
+  off "[7] Codex 상태줄"
 fi
 
 # ============================================================== 마무리

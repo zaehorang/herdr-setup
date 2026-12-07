@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Three-line herdr footer for Codex's experimental custom status line."""
+"""Compact herdr footer for Codex's experimental custom status line."""
 
 import json
 import os
@@ -12,8 +12,8 @@ from pathlib import Path
 URI = "ui://herdr-statusline/footer"
 TOOL = {
     "name": "statusline",
-    "title": "herdr 3-line status",
-    "description": "Claude-style three-line status for Codex in herdr.",
+    "title": "herdr status",
+    "description": "Compact Claude-style status for Codex in herdr.",
     "inputSchema": {"type": "object", "properties": {}},
     "_meta": {"openai/ui": {"entrypoints": [{"type": "statusline", "resourceUri": URI}]}},
 }
@@ -117,8 +117,13 @@ def text(value, color=None, bold=False):
     return {"type": "text", "props": props, "children": [str(value)]}
 
 
-def row(items):
-    return {"type": "row", "props": {"gap": 2, "wrap": "wrap"}, "children": items}
+def line(items):
+    children = []
+    for item in items:
+        if children:
+            children.append("  ")
+        children.append(item)
+    return {"type": "text", "props": {"preserveWhitespace": True}, "children": children}
 
 
 def pr_text(cwd, branch):
@@ -152,35 +157,34 @@ def render(state):
     first = [text("Horang 🐯", "#f9e2af")]
     if chip:
         first.append(text("●", chip))
-    if thread.get("name"):
-        first.append(text(thread["name"], bold=True))
     if location:
         first.append(text(location, "#9a9aa4"))
-
-    second = [text(short_dir(cwd), "#89b4fa")]
+    first.append(text(short_dir(cwd), "#89b4fa"))
     if branch:
-        second.append(text(branch, "#cba6f7"))
+        first.append(text(branch, "#cba6f7"))
     if pr := pr_text(cwd, branch):
-        second.append(text(pr, "#f9e2af"))
+        first.append(text(pr, "#f9e2af"))
+    if thread.get("name"):
+        first.append(text(thread["name"], bold=True))
 
     model_name = model.get("display_name") or model.get("id") or "Codex"
     effort = model.get("reasoning_level") or ""
-    third = [text(model_name + ("·" + effort if effort else ""), "#a6e3a1")]
+    second = [text(model_name + ("·" + effort if effort else ""), "#a6e3a1")]
     used = context.get("used_percentage")
     if used is not None:
         used = round(used)
-        third.append(text(f"ctx {used}%", "red" if used >= 90 else
+        second.append(text(f"ctx {used}%", "red" if used >= 90 else
                           "yellow" if used >= 80 else "cyan"))
     for label, minutes in (("5h", 300), ("7d", 10080)):
         window = rate_window(account, minutes)
         if window and window.get("used_percent") is not None:
             left = round(100 - window["used_percent"])
             suffix = reset_text(window.get("resets_at"))
-            third.append(text(f"{label} {left}%{suffix}", "red" if left <= 10 else
+            second.append(text(f"{label} {left}%{suffix}", "red" if left <= 10 else
                               "yellow" if left <= 20 else "magenta"))
 
     return {"type": "col", "props": {"gap": 0}, "children":
-            [row(first), row(second), row(third)]}
+            [line(first), line(second)]}
 
 
 def respond(method, params):
