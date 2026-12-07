@@ -33,7 +33,7 @@ model="$(printf '%s\n' "$input" | jq -r '
 title="$(printf '%s\n' "$input" | jq -r '.session_name // empty')"
 
 # 남은 %가 20 이하면 노랑, 10 이하면 빨강, 그 외는 기본 색($2)
-# 리셋 시각(epoch)이 있으면 ↻남은시간 을 붙임
+# 리셋 시각(epoch)이 있으면 (남은시간) 을 붙임
 now=$(date +%s)
 fmt_pct() { # label remaining default_color resets_at
   label=$1; left=$2; color=$3; reset=$4
@@ -41,7 +41,7 @@ fmt_pct() { # label remaining default_color resets_at
   rem=""
   if [ -n "$reset" ] && [ "$reset" -gt "$now" ]; then
     s=$((reset - now)); d=$((s / 86400)); h=$((s % 86400 / 3600)); m=$((s % 3600 / 60))
-    if [ "$d" -gt 0 ]; then rem="↻${d}d${h}h"; elif [ "$h" -gt 0 ]; then rem="↻${h}h${m}m"; else rem="↻${m}m"; fi
+    if [ "$d" -gt 0 ]; then rem="(${d}d${h}h)"; elif [ "$h" -gt 0 ]; then rem="(${h}h${m}m)"; else rem="(${m}m)"; fi
   fi
   printf "  \033[2;%sm%s %s%%%s\033[0m" "$color" "$label" "$left" "$rem"
 }

@@ -154,7 +154,7 @@ surface_dim overlay0 overlay1 text subtext0 mauve green yellow red blue teal pea
 ```
 Horang 🐯  ● 검색 자동완성  blog/검색 자동완성
 ~/…/blog/web/src  main  #12 approved
-Opus 5.5·medium  ctx 23%  5h 92%↻4h48m  7d 41%↻3d11h
+Opus 5.5·medium  ctx 23%  5h 92%(4h48m)  7d 41%(3d11h)
 ```
 
 | 줄 | 내용 |

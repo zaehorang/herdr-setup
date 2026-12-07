@@ -57,7 +57,7 @@
 <line x1="232" y1="464" x2="1000" y2="464" stroke="#33333b"/>
 <text x="258" y="492"><tspan fill="#f9e2af" fill-opacity="0.7">Horang&#160;🐯</tspan><tspan fill="#cdd6f4">&#160;&#160;</tspan><tspan fill="#ffd700">●</tspan><tspan fill="#cdd6f4">&#160;</tspan><tspan fill="#cdd6f4" font-weight="bold">검색&#160;자동완성</tspan><tspan fill="#cdd6f4">&#160;&#160;</tspan><tspan fill="#cdd6f4" fill-opacity="0.7">blog/검색&#160;자동완성</tspan></text>
 <text x="258" y="516"><tspan fill="#89b4fa" fill-opacity="0.7">~/…/blog/web/src</tspan><tspan fill="#cdd6f4">&#160;&#160;</tspan><tspan fill="#cba6f7" fill-opacity="0.7">main</tspan><tspan fill="#cdd6f4">&#160;&#160;</tspan><tspan fill="#f9e2af" fill-opacity="0.7">#12&#160;approved</tspan></text>
-<text x="258" y="540"><tspan fill="#a6e3a1" fill-opacity="0.7">Opus&#160;5.5·medium</tspan><tspan fill="#cdd6f4">&#160;&#160;</tspan><tspan fill="#94e2d5" fill-opacity="0.7">ctx&#160;23%</tspan><tspan fill="#cdd6f4">&#160;&#160;</tspan><tspan fill="#cba6f7" fill-opacity="0.7">5h&#160;92%↻4h48m</tspan><tspan fill="#cdd6f4">&#160;&#160;</tspan><tspan fill="#cba6f7" fill-opacity="0.7">7d&#160;41%↻3d11h</tspan></text>
+<text x="258" y="540"><tspan fill="#a6e3a1" fill-opacity="0.7">Opus&#160;5.5·medium</tspan><tspan fill="#cdd6f4">&#160;&#160;</tspan><tspan fill="#94e2d5" fill-opacity="0.7">ctx&#160;23%</tspan><tspan fill="#cdd6f4">&#160;&#160;</tspan><tspan fill="#cba6f7" fill-opacity="0.7">5h&#160;92%(4h48m)</tspan><tspan fill="#cdd6f4">&#160;&#160;</tspan><tspan fill="#cba6f7" fill-opacity="0.7">7d&#160;41%(3d11h)</tspan></text>
 <text x="258" y="564" fill="#f9e2af">▸▸&#160;auto&#160;mode&#160;on</text>
 </g>
 </svg>

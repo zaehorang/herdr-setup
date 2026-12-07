@@ -94,10 +94,10 @@ def reset_text(epoch):
     hours, rest = divmod(rest, 3600)
     minutes = rest // 60
     if days:
-        return f"↻{days}d{hours}h"
+        return f"({days}d{hours}h)"
     if hours:
-        return f"↻{hours}h{minutes}m"
-    return f"↻{minutes}m"
+        return f"({hours}h{minutes}m)"
+    return f"({minutes}m)"
 
 
 def rate_window(account, minutes):
