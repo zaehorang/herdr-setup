@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600">
+<rect width="100%" height="100%" rx="8" fill="#141418"/>
+<path d="M8 0 H220 V600 H8 A8 8 0 0 1 0 592 V8 A8 8 0 0 1 8 0 Z" fill="#17171c"/>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" xml:space="preserve">
+<text x="10" y="28" fill="#5c5c66">spaces</text>
+<rect x="0" y="44" width="220" height="26" fill="#1e1e24"/>
+<text x="10" y="62" fill="#76767f">○</text>
+<text x="30" y="62" fill="#d4d4dc" font-weight="bold">blog</text>
+<text x="10" y="86" fill="#76767f">○</text>
+<text x="30" y="86" fill="#9a9aa4">api-server</text>
+<text x="30" y="110" fill="#5c5c66">feature/login</text>
+<text x="10" y="134" fill="#f9e2af">●</text>
+<text x="30" y="134" fill="#9a9aa4">notes</text>
+<text x="10" y="318" fill="#5c5c66">new</text>
+<text x="210" y="318" fill="#5c5c66" text-anchor="end">menu</text>
+<text x="10" y="362" fill="#5c5c66">agents</text>
+<text x="210" y="362" fill="#5c5c66" text-anchor="end">grouped</text>
+<rect x="0" y="380" width="220" height="50" fill="#1e1e24"/>
+<text x="10" y="398" fill="#76767f">○</text>
+<text x="30" y="398" fill="#d4d4dc" font-weight="bold">blog</text>
+<text x="72" y="398" fill="#5c5c66">·&#160;검색&#160;자동완성</text>
+<text x="30" y="422" fill="#5c5c66">claude</text>
+<text x="10" y="454" fill="#76767f">○</text>
+<text x="30" y="454" fill="#9a9aa4">api-server</text>
+<text x="124" y="454" fill="#5c5c66">·&#160;로그인&#160;…</text>
+<text x="30" y="478" fill="#5c5c66">codex</text>
+<text x="10" y="510" fill="#f9e2af">●</text>
+<text x="30" y="510" fill="#9a9aa4">notes</text>
+<text x="80" y="510" fill="#5c5c66">·&#160;회의록&#160;정리</text>
+<text x="30" y="534" fill="#5c5c66">claude</text>
+<text x="210" y="588" fill="#5c5c66" text-anchor="end">«</text>
+<rect x="232" y="2" width="80" height="22" fill="#26262d"/>
+<text x="268" y="18" fill="#76767f">1</text>
+<rect x="320" y="2" width="130" height="22" fill="#cba6f7"/>
+<text x="332" y="18" fill="#141418" font-weight="bold">검색&#160;자동완성</text>
+<text x="464" y="18" fill="#5c5c66">+</text>
+<rect x="232" y="60" width="768" height="26" fill="#1e1e24"/>
+<text x="240" y="78" fill="#76767f">›</text>
+<text x="258" y="78" fill="#d4d4dc">검색창에&#160;자동완성&#160;붙여줘</text>
+<text x="258" y="118" fill="#9a9aa4">Read&#160;2&#160;files,&#160;edited&#160;2&#160;files,&#160;ran&#160;1&#160;shell&#160;command</text>
+<text x="240" y="154" fill="#d4d4dc">●</text>
+<text x="258" y="154" fill="#d4d4dc">검색창에&#160;자동완성을&#160;붙였어요.&#160;입력이&#160;멈추고&#160;0.2초&#160;뒤에&#160;요청해요.</text>
+<text x="258" y="178" fill="#d4d4dc">-&#160;SearchBox.tsx&#160;에&#160;디바운스와&#160;추천&#160;목록&#160;추가</text>
+<text x="258" y="202" fill="#d4d4dc">-&#160;테스트&#160;2개&#160;추가,&#160;모두&#160;통과</text>
+<text x="240" y="238" fill="#76767f">*</text>
+<text x="258" y="238" fill="#76767f">Worked&#160;for&#160;18s&#160;·&#160;done&#160;10:11&#160;AM</text>
+<rect x="232" y="270" width="768" height="26" fill="#1e1e24"/>
+<text x="240" y="288" fill="#76767f">›</text>
+<text x="258" y="288" fill="#d4d4dc">결과가&#160;없을&#160;때&#160;문구도&#160;넣어줘</text>
+<text x="240" y="328" fill="#d4d4dc">●</text>
+<text x="258" y="328" fill="#d4d4dc">결과가&#160;없으면&#160;"검색&#160;결과가&#160;없어요"&#160;문구가&#160;나오게&#160;했어요.</text>
+<text x="240" y="364" fill="#76767f">*</text>
+<text x="258" y="364" fill="#76767f">Churned&#160;for&#160;6s&#160;·&#160;done&#160;10:12&#160;AM</text>
+<line x1="232" y1="420" x2="1000" y2="420" stroke="#33333b"/>
+<text x="240" y="446" fill="#d4d4dc">›</text>
+<rect x="258" y="432" width="9" height="18" fill="#d4d4dc"/>
+<line x1="232" y1="464" x2="1000" y2="464" stroke="#33333b"/>
+<text x="258" y="492"><tspan fill="#f9e2af" fill-opacity="0.7">Horang&#160;🐯</tspan><tspan fill="#cdd6f4">&#160;&#160;</tspan><tspan fill="#ffd700">●</tspan><tspan fill="#cdd6f4">&#160;</tspan><tspan fill="#cdd6f4" font-weight="bold">검색&#160;자동완성</tspan><tspan fill="#cdd6f4">&#160;&#160;</tspan><tspan fill="#cdd6f4" fill-opacity="0.7">blog/검색&#160;자동완성</tspan></text>
+<text x="258" y="516"><tspan fill="#89b4fa" fill-opacity="0.7">~/…/blog/web/src</tspan><tspan fill="#cdd6f4">&#160;&#160;</tspan><tspan fill="#cba6f7" fill-opacity="0.7">main</tspan><tspan fill="#cdd6f4">&#160;&#160;</tspan><tspan fill="#f9e2af" fill-opacity="0.7">#12&#160;approved</tspan></text>
+<text x="258" y="540"><tspan fill="#a6e3a1" fill-opacity="0.7">Opus&#160;5.5·medium</tspan><tspan fill="#cdd6f4">&#160;&#160;</tspan><tspan fill="#94e2d5" fill-opacity="0.7">ctx&#160;23%</tspan><tspan fill="#cdd6f4">&#160;&#160;</tspan><tspan fill="#cba6f7" fill-opacity="0.7">5h&#160;92%↻4h48m</tspan><tspan fill="#cdd6f4">&#160;&#160;</tspan><tspan fill="#cba6f7" fill-opacity="0.7">7d&#160;41%↻3d11h</tspan></text>
+<text x="258" y="564" fill="#f9e2af">▸▸&#160;auto&#160;mode&#160;on</text>
+</g>
+</svg>

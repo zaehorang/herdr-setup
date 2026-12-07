@@ -3,6 +3,11 @@
 macOS에서 [herdr](https://herdr.dev) + [Ghostty](https://ghostty.org) 개발 환경을
 새 머신에 그대로 재현하는 셋업 스크립트.
 
+![herdr 전체 화면 예시](docs/screen.svg)
+
+설치하면 이런 모습이 된다: 왼쪽 사이드바, 위 탭 줄, 아래 Claude Code 상태줄.
+예시 값으로 그린 그림이다(`./docs/make-example-svg.sh` 로 다시 만든다).
+
 ## 빠른 시작
 
 ```sh
@@ -141,9 +146,13 @@ surface_dim overlay0 overlay1 text subtext0 mauve green yellow red blue teal pea
 
 **상태줄** (`claude/statusline-command.sh`)
 
+![상태줄 예시](docs/statusline.svg)
+
+예시 값으로 그린 그림이다. 상태줄을 바꾸면 `./docs/make-example-svg.sh` 로 다시 만든다.
+
 ```
-Horang 🐯  ● 이력서·포트폴리오  Career/이력서·포트폴리오
-~/…/Career/_source/Resume  main  #12 approved
+Horang 🐯  ● 검색 자동완성  blog/검색 자동완성
+~/…/blog/web/src  main  #12 approved
 Opus 5.5·medium  ctx 23%  5h 92%↻4h48m  7d 41%↻3d11h
 ```
 
