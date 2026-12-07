@@ -143,17 +143,18 @@ surface_dim overlay0 overlay1 text subtext0 mauve green yellow red blue teal pea
 
 ```
 Horang 🐯  ● 이력서·포트폴리오  Career/이력서·포트폴리오
-Opus 5.5·medium  ctx 77%  5h 92%↻4h48m  7d 41%↻3d11h
 ~/…/Career/_source/Resume  main  #12 approved
+Opus 5.5·medium  ctx 23%  5h 92%↻4h48m  7d 41%↻3d11h
 ```
 
 | 줄 | 내용 |
 | --- | --- |
 | 1 | 이름 · pane 색 점(`HERDR_PANE_ID` 로 고정) · 세션 제목 · herdr workspace/tab |
-| 2 | 모델·effort · 남은 컨텍스트 · 5h/7d 한도 남은 % 와 리셋까지 시간 |
-| 3 | 경로(4단계를 넘으면 `~/…/마지막 3단계`) · 브랜치 · PR |
+| 2 | 경로(4단계를 넘으면 `~/…/마지막 3단계`) · 브랜치 · PR |
+| 3 | 모델·effort · 사용한 컨텍스트 % · 5h/7d 한도 남은 % 와 리셋까지 시간 |
 
-남은 양이 20% 이하면 노랑, 10% 이하면 빨강이 된다.
+컨텍스트는 80% 이상 쓰면 노랑, 90% 이상이면 빨강이 된다.
+5h/7d 한도는 남은 양이 20% 이하면 노랑, 10% 이하면 빨강이 된다.
 
 상태줄은 한도 값을 `~/.claude/rate-limits.json` 에도 남긴다. 다른 에이전트를
 띄우는 오케스트레이터가 남은 한도를 읽는 데 쓴다.
@@ -164,7 +165,7 @@ Opus 5.5·medium  ctx 77%  5h 92%↻4h48m  7d 41%↻3d11h
 붙인다. 탭 이름이 숫자(자동 생성)이거나 전에 이 hook 이 붙인 이름일 때만 바꾸므로
 직접 바꾼 이름은 그대로 둔다. 한 탭에 pane 이 여럿이면 서로 이름을 뒤집지 않도록
 바꾸지 않는다. herdr 는 긴 탭 이름을 말없이 잘라내므로 화면 폭 22칸(한글은 2칸)을
-넘으면 `…` 로 줄인다. `HERDR_TAB_MAX_COLS` 환경변수로 바꿀 수 있다. pane 이름과 에이전트 이름은 건드리지 않는다
+넘으면 그 폭에서 끊는다(`…` 는 붙이지 않는다). `HERDR_TAB_MAX_COLS` 환경변수로 바꿀 수 있다. pane 이름과 에이전트 이름은 건드리지 않는다
 (에이전트 이름은 영문 소문자만 받아 한글 제목을 못 쓴다).
 
 `settings.json` 은 통째로 덮지 않는다. `statusLine` 과 `UserPromptSubmit`·`Stop`

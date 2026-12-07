@@ -12,7 +12,7 @@ command -v herdr >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 || exit 0
 
 title="$(herdr pane get "$HERDR_PANE_ID" 2>/dev/null | jq -r '.result.pane.terminal_title_stripped // empty')"
 case "$title" in ""|"Claude Code"|claude) exit 0 ;; esac
-# herdr 는 긴 탭 이름을 말없이 잘라내므로 화면 폭 기준으로 미리 줄이고 … 를 붙인다.
+# herdr 는 긴 탭 이름을 말없이 잘라내므로 화면 폭 기준으로 미리 줄인다(… 는 붙이지 않음).
 # 한글·CJK·전각은 2칸으로 센다. MAX_COLS 로 조절.
 MAX_COLS=${HERDR_TAB_MAX_COLS:-22}
 title="$(printf '%s' "$title" | jq -Rr --argjson max "$MAX_COLS" '
@@ -21,9 +21,9 @@ title="$(printf '%s' "$title" | jq -Rr --argjson max "$MAX_COLS" '
             or (. >= 65280 and . <= 65376) then 2 else 1 end;
   explode as $c
   | if ($c | map(cw) | add) <= $max then $c | implode
-    else reduce $c[] as $x ({w: 0, out: []};
-           if .w + ($x | cw) <= $max - 1 then .w += ($x | cw) | .out += [$x] else . end)
-         | (.out | implode | sub(" +$"; "")) + "…"
+    else reduce $c[] as $x ({w: 0, out: [], done: false};
+           if .done then . elif .w + ($x | cw) <= $max then .w += ($x | cw) | .out += [$x] else .done = true end)
+         | (.out | implode | sub(" +$"; ""))
     end')"
 
 tab_id="$(herdr pane get "$HERDR_PANE_ID" 2>/dev/null | jq -r '.result.pane.tab_id // empty')"
