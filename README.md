@@ -141,6 +141,10 @@ surface_dim overlay0 overlay1 text subtext0 mauve green yellow red blue teal pea
 
 **상태줄** (`claude/statusline-command.sh`)
 
+![상태줄 예시](docs/statusline.svg)
+
+예시 값으로 그린 그림이다. 상태줄을 바꾸면 `./docs/make-statusline-svg.sh` 로 다시 만든다.
+
 ```
 Horang 🐯  ● 이력서·포트폴리오  Career/이력서·포트폴리오
 ~/…/Career/_source/Resume  main  #12 approved
