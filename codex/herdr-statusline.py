@@ -21,12 +21,17 @@ TOOL = {
 PALETTE = ["#ff5f5f", "#ff8700", "#ffd700", "#87d787", "#5fd7d7",
            "#5fafff", "#af87ff", "#ff87af", "#d7af5f", "#87afaf"]
 _cache = {}
+_read_deadline = 0.0
 
 
-def command(args, *, cwd=None, timeout=0.7):
+def command(args, *, cwd=None, timeout=0.12):
+    # Codex allows one second per read. Keep all subprocesses within one budget.
+    remaining = _read_deadline - time.monotonic()
+    if remaining <= 0.02:
+        return ""
     try:
         return subprocess.run(args, cwd=cwd, capture_output=True, text=True,
-                              timeout=timeout, check=True).stdout.strip()
+                              timeout=min(timeout, remaining), check=True).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return ""
 
@@ -67,7 +72,8 @@ def herdr_location():
     # Python's hash is randomized per process; use the POSIX cksum value like Claude's script.
     try:
         crc = subprocess.run(["cksum"], input=pane, capture_output=True, text=True,
-                             timeout=0.3, check=True).stdout.split()[0]
+                             timeout=min(0.08, max(0.01, _read_deadline - time.monotonic())),
+                             check=True).stdout.split()[0]
         color = PALETTE[int(crc) % len(PALETTE)]
     except (OSError, ValueError, IndexError, subprocess.SubprocessError):
         color = PALETTE[0]
@@ -133,7 +139,7 @@ def pr_text(cwd, branch):
     def get():
         try:
             data = json.loads(command(["gh", "pr", "view", "--json", "number,reviewDecision"],
-                                      cwd=cwd, timeout=1.5))
+                                      cwd=cwd, timeout=0.18))
             number = data.get("number")
             review = (data.get("reviewDecision") or "").lower()
             return f"#{number}" + (f" {review}" if review else "") if number else ""
@@ -144,6 +150,8 @@ def pr_text(cwd, branch):
 
 
 def render(state):
+    global _read_deadline
+    _read_deadline = time.monotonic() + 0.55
     thread = state.get("thread") or {}
     account = state.get("account") or {}
     model = thread.get("model") or {}

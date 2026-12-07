@@ -197,6 +197,8 @@ Codex는 좁은 pane에서 상태줄 높이를 제한하므로 Claude의 정보�
 설치·인증되지 않았거나 조회가 실패하면 생략한다. 스레드 이름이나 한도 값이
 Codex에서 아직 제공되지 않을 때도 해당 항목을 생략한다. herdr 밖에서는
 pane 색 점과 위치를 생략한다.
+Codex는 상태줄 응답을 1초만 기다린다. 외부 명령 조회는 짧은 공통 시간 예산 안에서
+끝내며, GitHub나 herdr 응답이 늦으면 해당 항목을 생략한다.
 
 `~/.codex/herdr-statusline.py`를 설치하고 `config.toml`의 `[tui]`, `[features]`,
 `[mcp_servers.herdr_statusline]`에 필요한 키만 합친다. 기존 설정은 백업한다.
