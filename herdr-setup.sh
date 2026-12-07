@@ -274,8 +274,8 @@ fi
 #
 #   상태줄 (claude/statusline-command.sh -> ~/.claude/statusline-command.sh)
 #     1: Horang 🐯 · pane 색 점(HERDR_PANE_ID 로 고정) · 세션 제목 · workspace/tab
-#     2: 모델·effort · ctx 남은 % · 5h/7d 한도 남은 % + 리셋까지 시간
-#     3: 경로(~/…/마지막 3단계) · 브랜치 · PR
+#     2: 경로(~/…/마지막 3단계) · 브랜치 · PR
+#     3: 모델·effort · ctx 사용 % · 5h/7d 한도 남은 % + 리셋까지 시간
 #
 #   탭 이름 (claude/herdr-auto-label.sh -> ~/.claude/hooks/)
 #     UserPromptSubmit · Stop 때 Claude 가 정한 터미널 제목을 탭 이름으로 붙인다.
