@@ -338,8 +338,10 @@ if enabled STEP_CODEX; then
   mkdir -p "$(dirname "$codex_config")"
   [[ -f $codex_config ]] || : > "$codex_config"
 
-  if ! command -v python3 >/dev/null 2>&1 && command -v brew >/dev/null 2>&1; then
+  # macOS 기본 python3(3.9)는 tomllib가 없다. 없거나 낮으면 Homebrew Python을 설치한다
+  if ! python3 -c 'import tomllib' >/dev/null 2>&1 && command -v brew >/dev/null 2>&1; then
     brew install python
+    hash -r
   fi
   if ! command -v python3 >/dev/null 2>&1 || ! python3 -c 'import tomllib' >/dev/null 2>&1; then
     FAILED="$FAILED [7]"
