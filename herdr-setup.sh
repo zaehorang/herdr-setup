@@ -339,11 +339,12 @@ if enabled STEP_CODEX; then
   [[ -f $codex_config ]] || : > "$codex_config"
 
   # macOS 기본 python3(3.9)는 tomllib가 없다. 없거나 낮으면 Homebrew Python을 설치한다
-  if ! python3 -c 'import tomllib' >/dev/null 2>&1 && command -v brew >/dev/null 2>&1; then
-    brew install python
-    hash -r
+  py=python3
+  if ! "$py" -c 'import tomllib' >/dev/null 2>&1 && command -v brew >/dev/null 2>&1; then
+    # PATH 순서와 무관하게 방금 설치한 python3를 쓴다
+    brew install python && py="$(brew --prefix)/bin/python3"
   fi
-  if ! command -v python3 >/dev/null 2>&1 || ! python3 -c 'import tomllib' >/dev/null 2>&1; then
+  if ! command -v "$py" >/dev/null 2>&1 || ! "$py" -c 'import tomllib' >/dev/null 2>&1; then
     FAILED="$FAILED [7]"
     skip "경고: Python 3.11 이상이 필요하다"
   elif command -v codex >/dev/null 2>&1 && ! codex features list 2>/dev/null | grep '^tui_extensions_statusline ' >/dev/null; then
@@ -351,7 +352,7 @@ if enabled STEP_CODEX; then
     skip "경고: Custom status line 을 지원하는 Codex 버전이 필요하다"
   else
     install_file "$HOME/.codex/herdr-statusline.py" "$(cat "$HERE/codex/herdr-statusline.py")"
-    if codex_merged=$(python3 "$HERE/codex/merge-config.py" "$codex_config" "$HOME/.codex/herdr-statusline.py"); then
+    if codex_merged=$("$py" "$HERE/codex/merge-config.py" "$codex_config" "$HOME/.codex/herdr-statusline.py"); then
       install_file "$codex_config" "$codex_merged"
       if command -v codex >/dev/null 2>&1 && ! codex --strict-config --version >/dev/null 2>&1; then
         FAILED="$FAILED [7]"
